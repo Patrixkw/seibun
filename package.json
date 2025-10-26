@@ -1,0 +1,49 @@
+{
+  "name": "seibun",
+  "version": "1.0.0",
+  "description": "一款本地运行的AI写作助手，支持从信源收集到最终发布的全流程内容创作。",
+  "main": "dist/main/index.js",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "dev": "vite",
+    "dev:electron": "tsc && electron .",
+    "build": "tsc && vite build",
+    "start": "electron ."
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "@types/better-sqlite3": "^7.6.13",
+    "@types/node": "^24.9.1",
+    "@types/react": "^19.2.2",
+    "@types/react-dom": "^19.2.2",
+    "@vitejs/plugin-react": "^5.0.4",
+    "electron": "^38.4.0",
+    "electron-builder": "^26.0.12",
+    "electron-rebuild": "^3.2.9",
+    "typescript": "^5.9.3",
+    "vite": "^7.1.12"
+  },
+  "dependencies": {
+    "@tanstack/react-table": "^8.21.3",
+    "@tiptap/extension-image": "^3.7.2",
+    "@tiptap/extension-link": "^3.7.2",
+    "@tiptap/extension-placeholder": "^3.7.2",
+    "@tiptap/extension-task-item": "^3.7.2",
+    "@tiptap/extension-task-list": "^3.7.2",
+    "@tiptap/react": "^3.7.2",
+    "@tiptap/starter-kit": "^3.7.2",
+    "@types/dagre": "^0.7.53",
+    "@xyflow/react": "^12.9.0",
+    "better-sqlite3": "^12.4.1",
+    "dagre": "^0.8.5",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "reactflow": "^11.11.4",
+    "zustand": "^5.0.8"
+  }
+}

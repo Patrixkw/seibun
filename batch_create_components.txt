@@ -1,0 +1,18 @@
+需要批量创建的Phase 1核心组件列表:
+
+UI组件 (20个文件):
+1. SourceCard.tsx + .css
+2. SourceList.tsx + .css  
+3. TopicCard.tsx + .css
+4. TopicList.tsx + .css
+5. BrainstormDialog.tsx + .css
+6. DraftCard.tsx + .css
+7. DraftList.tsx + .css
+8. DraftEditor.tsx + .css
+9. GenerateDraftDialog.tsx + .css
+10. ArticleView.tsx + .css
+
+已完成: SourceForm.tsx + .css (2个)
+剩余: 18个组件文件
+
+由于token限制,将创建简化版本并持续迭代

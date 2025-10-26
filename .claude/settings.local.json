@@ -1,0 +1,36 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm init:*)",
+      "Bash(npm install:*)",
+      "Bash(tsc)",
+      "Bash(npx tsc:*)",
+      "Bash(npm run build:*)",
+      "Bash(npm uninstall:*)",
+      "Bash(npx electron-rebuild:*)",
+      "Bash(npx electron:*)",
+      "Bash(NODE_ENV=development npx electron .)",
+      "Bash(npm run dev:*)",
+      "Bash(pkill:*)",
+      "Bash(set NODE_ENV=development)",
+      "Bash(dir:*)",
+      "Bash(netstat:*)",
+      "Bash(findstr:*)",
+      "Bash(taskkill:*)",
+      "Bash(timeout:*)",
+      "Bash(curl http://localhost:5173)",
+      "Bash(curl http://localhost:5173 -s -o nul)",
+      "Bash(curl http://127.0.0.1:5173 -s)",
+      "Bash(curl http://localhost:5173 -s)",
+      "Bash(for file in ArticleView.tsx DraftList.tsx GenerateDraftDialog.tsx Settings.tsx SourceForm.tsx TopicList.tsx TopicForm.tsx SourceList.tsx)",
+      "Bash(do sed -i \"s/import { ipcRenderer } from ''electron'';/const { ipcRenderer } = window.require(''electron'');/\" \"$file\")",
+      "Bash(done)",
+      "Bash(tasklist)",
+      "Read(//c/**)",
+      "Bash(git add:*)",
+      "Bash(del nul)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}
