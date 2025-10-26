@@ -33,6 +33,7 @@ import GenerateDraftDialog from '../../renderer/components/GenerateDraftDialog';
 import { PublishDataDialog } from '../../renderer/components/PublishDataDialog';
 import DraftEditor from '../../renderer/components/DraftEditor';
 import ArticleView from '../../renderer/components/ArticleView';
+import ArticleEditor from '../../renderer/components/ArticleEditor';
 import TopicForm from '../../renderer/components/TopicForm';
 
 // 注册自定义节点类型
@@ -90,6 +91,8 @@ function Canvas() {
   const [editingDraftId, setEditingDraftId] = useState<number | undefined>();
   const [showArticleView, setShowArticleView] = useState(false);
   const [viewingArticleId, setViewingArticleId] = useState<number | undefined>();
+  const [showArticleEditor, setShowArticleEditor] = useState(false);
+  const [editingArticleId, setEditingArticleId] = useState<number | undefined>();
   const [showTopicForm, setShowTopicForm] = useState(false);
   const [editingTopicId, setEditingTopicId] = useState<number | undefined>();
 
@@ -478,9 +481,9 @@ function Canvas() {
       setEditingDraftId(nodeId);
       setShowDraftEditor(true);
     } else if (nodeType === 'article') {
-      // 打开成文查看
-      setViewingArticleId(nodeId);
-      setShowArticleView(true);
+      // 打开成文编辑器
+      setEditingArticleId(nodeId);
+      setShowArticleEditor(true);
     }
   }, []);
 
@@ -895,12 +898,10 @@ function Canvas() {
             setViewingArticleId(undefined);
           }}
           onEdit={() => {
-            // 从成文切换到对应的初稿编辑
-            api.article.getById(viewingArticleId).then((article: any) => {
-              setShowArticleView(false);
-              setEditingDraftId(article.draft_id);
-              setShowDraftEditor(true);
-            });
+            // 打开成文编辑器
+            setShowArticleView(false);
+            setEditingArticleId(viewingArticleId);
+            setShowArticleEditor(true);
           }}
           onExport={async (format) => {
             try {
@@ -918,6 +919,18 @@ function Canvas() {
               alert('导出失败: ' + (error as Error).message);
             }
           }}
+        />
+      )}
+
+      {/* 成文编辑器 */}
+      {showArticleEditor && editingArticleId && (
+        <ArticleEditor
+          articleId={editingArticleId}
+          onClose={() => {
+            setShowArticleEditor(false);
+            setEditingArticleId(undefined);
+          }}
+          onSuccess={loadData}
         />
       )}
 

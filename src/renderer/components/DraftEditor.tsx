@@ -188,8 +188,8 @@ ${content.substring(0, 500)}...`;
   }
 
   return (
-    <div className="draft-editor-overlay" onMouseDown={onClose}>
-      <div className="draft-editor-container" onMouseDown={(e) => e.stopPropagation()}>
+    <div className="draft-editor-overlay" onClick={(e) => e.target === e.currentTarget && onClose()}>
+      <div className="draft-editor-container">
         <div className="draft-editor-header">
           <div className="draft-header-row">
             {!draftId && !topicId && topics.length > 0 && (

@@ -5,6 +5,7 @@
 import React, { useState, useEffect } from 'react';
 const { ipcRenderer } = window.require('electron');
 import ArticleView from './ArticleView';
+import ArticleEditor from './ArticleEditor';
 import { PublishDataDialog } from './PublishDataDialog';
 import './ArticleList.css';
 
@@ -27,6 +28,8 @@ const ArticleList: React.FC<ArticleListProps> = ({ projectId }) => {
   const [loading, setLoading] = useState(true);
   const [showArticleView, setShowArticleView] = useState(false);
   const [viewingArticleId, setViewingArticleId] = useState<number | undefined>();
+  const [showArticleEditor, setShowArticleEditor] = useState(false);
+  const [editingArticleId, setEditingArticleId] = useState<number | undefined>();
   const [showPublishDialog, setShowPublishDialog] = useState(false);
   const [selectedArticle, setSelectedArticle] = useState<Article | null>(null);
   const [viewMode, setViewMode] = useState<'grid' | 'table'>('grid');
@@ -197,6 +200,16 @@ const ArticleList: React.FC<ArticleListProps> = ({ projectId }) => {
                   <div className="article-card-actions" onClick={(e) => e.stopPropagation()}>
                     <button
                       className="icon-button"
+                      onClick={() => {
+                        setEditingArticleId(article.id);
+                        setShowArticleEditor(true);
+                      }}
+                      title="编辑"
+                    >
+                      ✏️
+                    </button>
+                    <button
+                      className="icon-button"
                       onClick={() => handlePublishTrack(article)}
                       title="发布跟踪"
                     >
@@ -281,6 +294,16 @@ const ArticleList: React.FC<ArticleListProps> = ({ projectId }) => {
                     <td className="article-actions-cell" onClick={(e) => e.stopPropagation()}>
                       <button
                         className="icon-button"
+                        onClick={() => {
+                          setEditingArticleId(article.id);
+                          setShowArticleEditor(true);
+                        }}
+                        title="编辑"
+                      >
+                        ✏️
+                      </button>
+                      <button
+                        className="icon-button"
                         onClick={() => handlePublishTrack(article)}
                         title="发布跟踪"
                       >
@@ -310,9 +333,9 @@ const ArticleList: React.FC<ArticleListProps> = ({ projectId }) => {
             setViewingArticleId(undefined);
           }}
           onEdit={() => {
-            // 从成文跳转到对应的初稿编辑
             setShowArticleView(false);
-            alert('编辑功能：请从画布双击初稿节点进入编辑');
+            setEditingArticleId(viewingArticleId);
+            setShowArticleEditor(true);
           }}
           onExport={async (format) => {
             try {
@@ -332,6 +355,17 @@ const ArticleList: React.FC<ArticleListProps> = ({ projectId }) => {
               alert('导出失败: ' + (error as Error).message);
             }
           }}
+        />
+      )}
+
+      {showArticleEditor && editingArticleId && (
+        <ArticleEditor
+          articleId={editingArticleId}
+          onClose={() => {
+            setShowArticleEditor(false);
+            setEditingArticleId(undefined);
+          }}
+          onSuccess={loadArticles}
         />
       )}
 

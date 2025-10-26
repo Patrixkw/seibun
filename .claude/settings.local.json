@@ -28,7 +28,8 @@
       "Bash(tasklist)",
       "Read(//c/**)",
       "Bash(git add:*)",
-      "Bash(del nul)"
+      "Bash(del nul)",
+      "Bash(git remote add:*)"
     ],
     "deny": [],
     "ask": []
