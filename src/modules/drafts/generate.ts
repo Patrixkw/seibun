@@ -13,6 +13,10 @@ export interface GenerateDraftOptions {
   tone?: string;
   customInstructions?: string;
   provider?: string;
+  modelProvider?: string;
+  modelName?: string;
+  stackGroupId?: string; // 用于多模型并行生成时的分组
+  generationOrder?: number; // 生成顺序
 }
 
 /**
@@ -145,16 +149,22 @@ export async function generateAndCreateDraft(
 
   const stmt = db.prepare(`
     INSERT INTO drafts (
-      topic_id, content, text_type, prompt_version,
+      topic_id, title, content, text_type, prompt_version,
+      model_provider, model_name, stack_group_id, generation_order,
       canvas_x, canvas_y, created_at, updated_at
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `);
 
   const result = stmt.run(
     options.topicId,
+    topic.title, // 使用选题标题作为初稿标题
     content,
     null,
     options.promptTemplateId ? options.promptTemplateId.toString() : null,
+    options.modelProvider || null,
+    options.modelName || null,
+    options.stackGroupId || null,
+    options.generationOrder || 0,
     canvasPosition?.x || null,
     canvasPosition?.y || null,
     now,

@@ -75,6 +75,7 @@ export function migrateDatabase(db: Database) {
     // 检查articles表是否有version字段
     const articlesInfo = db.pragma('table_info(articles)') as any[];
     const hasArticleVersion = articlesInfo.some((col: any) => col.name === 'version');
+    const hasArticleTitle = articlesInfo.some((col: any) => col.name === 'title');
 
     if (!hasArticleVersion) {
       console.log('📝 添加articles版本字段...');
@@ -82,6 +83,77 @@ export function migrateDatabase(db: Database) {
         ALTER TABLE articles ADD COLUMN version TEXT DEFAULT '1.0';
       `);
       console.log('✓ articles版本字段添加完成');
+    }
+
+    if (!hasArticleTitle) {
+      console.log('📝 添加articles标题字段...');
+      db.exec(`
+        ALTER TABLE articles ADD COLUMN title TEXT DEFAULT '';
+      `);
+      console.log('✓ articles标题字段添加完成');
+    }
+
+    // 检查并添加多模型并行生成相关字段
+    const hasModelProvider = draftsInfo.some((col: any) => col.name === 'model_provider');
+    const hasModelName = draftsInfo.some((col: any) => col.name === 'model_name');
+    const hasIsAdopted = draftsInfo.some((col: any) => col.name === 'is_adopted');
+    const hasGenerationOrder = draftsInfo.some((col: any) => col.name === 'generation_order');
+    const hasStackGroupId = draftsInfo.some((col: any) => col.name === 'stack_group_id');
+
+    if (!hasModelProvider) {
+      db.exec(`ALTER TABLE drafts ADD COLUMN model_provider TEXT;`);
+    }
+    if (!hasModelName) {
+      db.exec(`ALTER TABLE drafts ADD COLUMN model_name TEXT;`);
+    }
+    if (!hasIsAdopted) {
+      db.exec(`ALTER TABLE drafts ADD COLUMN is_adopted BOOLEAN DEFAULT FALSE;`);
+    }
+    if (!hasGenerationOrder) {
+      db.exec(`ALTER TABLE drafts ADD COLUMN generation_order INTEGER DEFAULT 0;`);
+    }
+    if (!hasStackGroupId) {
+      db.exec(`ALTER TABLE drafts ADD COLUMN stack_group_id TEXT;`);
+    }
+
+    // 创建高亮语段表（如果不存在）
+    const hasHighlightTable = db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='highlighted_paragraphs'").get();
+    if (!hasHighlightTable) {
+      console.log('📝 创建高亮语段表...');
+      db.exec(`
+        CREATE TABLE highlighted_paragraphs (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          draft_id INTEGER NOT NULL,
+          paragraph_index INTEGER,
+          content TEXT NOT NULL,
+          start_offset INTEGER,
+          end_offset INTEGER,
+          created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+          FOREIGN KEY (draft_id) REFERENCES drafts(id) ON DELETE CASCADE
+        );
+      `);
+      console.log('✓ 高亮语段表创建完成');
+    }
+
+    // 创建成文引用表（如果不存在）
+    const hasReferenceTable = db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='article_references'").get();
+    if (!hasReferenceTable) {
+      console.log('📝 创建成文引用表...');
+      db.exec(`
+        CREATE TABLE article_references (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          article_id INTEGER NOT NULL,
+          source_draft_id INTEGER NOT NULL,
+          source_paragraph_id INTEGER NOT NULL,
+          inserted_position INTEGER,
+          is_inserted BOOLEAN DEFAULT FALSE,
+          created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+          FOREIGN KEY (article_id) REFERENCES articles(id) ON DELETE CASCADE,
+          FOREIGN KEY (source_draft_id) REFERENCES drafts(id) ON DELETE CASCADE,
+          FOREIGN KEY (source_paragraph_id) REFERENCES highlighted_paragraphs(id)
+        );
+      `);
+      console.log('✓ 成文引用表创建完成');
     }
 
     console.log('✅ 数据库迁移完成');

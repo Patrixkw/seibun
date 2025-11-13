@@ -16,6 +16,8 @@ interface ProviderConfig {
 
 interface SettingsProps {
   onClose: () => void;
+  theme?: 'light' | 'dark';
+  onThemeChange?: (theme: 'light' | 'dark') => void;
 }
 
 interface ProviderInfo {
@@ -25,7 +27,7 @@ interface ProviderInfo {
   needsBaseUrl?: boolean;
 }
 
-const Settings: React.FC<SettingsProps> = ({ onClose }) => {
+const Settings: React.FC<SettingsProps> = ({ onClose, theme = 'light', onThemeChange }) => {
   const [configs, setConfigs] = useState<Record<string, ProviderConfig>>({});
   const [editingProvider, setEditingProvider] = useState<string | null>(null);
   const [editApiKey, setEditApiKey] = useState('');
@@ -34,6 +36,7 @@ const Settings: React.FC<SettingsProps> = ({ onClose }) => {
   const [showApiKey, setShowApiKey] = useState<string | null>(null);
   const [ollamaModels, setOllamaModels] = useState<string[]>([]);
   const [showPromptManagement, setShowPromptManagement] = useState(false);
+  const [activeTab, setActiveTab] = useState<'api' | 'prompts' | 'settings'>('api');
 
   const providers: ProviderInfo[] = [
     { value: 'openai', label: 'OpenAI', defaultModel: 'gpt-4' },
@@ -147,14 +150,38 @@ const Settings: React.FC<SettingsProps> = ({ onClose }) => {
     <div className="settings-overlay" onClick={onClose}>
       <div className="settings-panel" onClick={(e) => e.stopPropagation()}>
         <div className="settings-header">
-          <h2>🔑 API密钥管理</h2>
+          <h2>⚙️ 设置</h2>
           <button className="close-button" onClick={onClose}>
             ✕
           </button>
         </div>
 
+        {/* Tab导航 */}
+        <div className="settings-tabs">
+          <button
+            className={`tab-button ${activeTab === 'api' ? 'active' : ''}`}
+            onClick={() => setActiveTab('api')}
+          >
+            🔑 API密钥
+          </button>
+          <button
+            className={`tab-button ${activeTab === 'prompts' ? 'active' : ''}`}
+            onClick={() => setActiveTab('prompts')}
+          >
+            🧪 提示词模板
+          </button>
+          <button
+            className={`tab-button ${activeTab === 'settings' ? 'active' : ''}`}
+            onClick={() => setActiveTab('settings')}
+          >
+            🎨 界面设置
+          </button>
+        </div>
+
         <div className="settings-content">
-          <div className="provider-list">
+          {/* API密钥管理 Tab */}
+          {activeTab === 'api' && (
+            <div className="provider-list">
             {providers.map((provider) => {
               const config = configs[provider.value];
               const isEditing = editingProvider === provider.value;
@@ -285,27 +312,87 @@ const Settings: React.FC<SettingsProps> = ({ onClose }) => {
                 </div>
               );
             })}
-          </div>
+            </div>
+          )}
+
+          {/* 提示词模板管理 Tab */}
+          {activeTab === 'prompts' && (
+            <div className="prompts-tab">
+              <div className="tab-header">
+                <h3>🧪 提示词模板管理</h3>
+                <button
+                  className="button-primary"
+                  onClick={() => setShowPromptManagement(true)}
+                >
+                  管理提示词
+                </button>
+              </div>
+              <div className="tab-description">
+                创建、编辑和管理AI生成提示词模板。通过优化提示词提升内容质量和创作效率。
+              </div>
+            </div>
+          )}
+
+          {/* 界面设置 Tab */}
+          {activeTab === 'settings' && (
+            <div className="interface-settings">
+              <div className="setting-group">
+                <h3>🎨 界面主题</h3>
+                <div className="theme-selector">
+                  <button
+                    className={`theme-option ${theme === 'light' ? 'active' : ''}`}
+                    onClick={() => onThemeChange?.('light')}
+                  >
+                    ☀️ 明亮模式
+                  </button>
+                  <button
+                    className={`theme-option ${theme === 'dark' ? 'active' : ''}`}
+                    onClick={() => onThemeChange?.('dark')}
+                  >
+                    🌙 黑夜模式
+                  </button>
+                </div>
+              </div>
+
+              <div className="setting-group">
+                <h3>🔄 轨迹流动配置</h3>
+                <div className="setting-description">
+                  配置支持多模型ID的轨迹流动功能，用于内容生成和评估。
+                </div>
+                <div className="model-ids-config">
+                  <div className="form-group">
+                    <label>主生成模型</label>
+                    <select className="model-select">
+                      <option value="">请选择主生成模型</option>
+                      {Object.entries(configs)
+                        .filter(([_, config]) => config.apiKey)
+                        .map(([provider]) => (
+                          <option key={provider} value={provider}>
+                            {providers.find(p => p.value === provider)?.label}
+                          </option>
+                        ))}
+                    </select>
+                  </div>
+                  <div className="form-group">
+                    <label>评估模型（可多选）</label>
+                    <div className="checkbox-group">
+                      {Object.entries(configs)
+                        .filter(([_, config]) => config.apiKey)
+                        .map(([provider]) => (
+                          <label key={provider} className="checkbox-label">
+                            <input type="checkbox" value={provider} />
+                            {providers.find(p => p.value === provider)?.label}
+                          </label>
+                        ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
 
-        {/* 提示词管理按钮 */}
-        <div style={{ padding: '20px', borderTop: '1px solid #d0d7de' }}>
-          <button
-            onClick={() => setShowPromptManagement(true)}
-            style={{
-              padding: '10px 20px',
-              fontSize: '14px',
-              border: '1px solid #0969da',
-              borderRadius: '6px',
-              background: 'white',
-              color: '#0969da',
-              cursor: 'pointer',
-            }}
-          >
-            🧪 管理提示词模板
-          </button>
-        </div>
-      </div>
+              </div>
 
       {/* 提示词管理对话框 */}
       {showPromptManagement && (

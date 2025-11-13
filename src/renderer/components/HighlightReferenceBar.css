@@ -1,0 +1,232 @@
+.highlight-reference-bar {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  margin-bottom: 12px;
+  overflow: hidden;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+/* 标题栏 */
+.reference-bar-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 12px;
+  background: #f1f5f9;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.reference-bar-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: #374151;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.collapse-toggle {
+  background: #e2e8f0;
+  border: 1px solid #cbd5e1;
+  border-radius: 3px;
+  width: 20px;
+  height: 20px;
+  font-size: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: #64748b;
+  transition: all 0.2s ease;
+}
+
+.collapse-toggle:hover {
+  background: #cbd5e1;
+  color: #475569;
+}
+
+/* 折叠状态 */
+.highlight-reference-bar.collapsed .reference-content {
+  display: none;
+}
+
+/* 参考内容 */
+.reference-content {
+  padding: 12px;
+}
+
+/* 模型标签行 */
+.reference-models {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+  gap: 8px;
+  margin-bottom: 8px;
+  min-height: 28px;
+}
+
+.model-label {
+  background: #e0f2fe;
+  border: 1px solid #7dd3fc;
+  border-radius: 12px;
+  padding: 4px 8px;
+  font-size: 11px;
+  font-weight: 500;
+  color: #0369a1;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  justify-content: center;
+}
+
+.adopted-star {
+  color: #f59e0b;
+  font-size: 10px;
+}
+
+/* 段落容器 */
+.reference-paragraphs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 8px;
+}
+
+/* 单个段落 */
+.reference-paragraph {
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  padding: 8px;
+  min-height: 60px;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  transition: all 0.2s ease;
+}
+
+.reference-paragraph:hover {
+  border-color: #3b82f6;
+  box-shadow: 0 2px 4px rgba(59, 130, 246, 0.1);
+}
+
+.paragraph-content {
+  flex: 1;
+  font-size: 11px;
+  line-height: 1.3;
+  color: #4b5563;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkitLineClamp: 3;
+  -webkitBoxOrient: vertical;
+  margin-bottom: 6px;
+}
+
+.paragraph-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px;
+}
+
+/* 插入按钮 */
+.insert-button {
+  background: #3b82f6;
+  color: white;
+  border: none;
+  border-radius: 3px;
+  padding: 2px 6px;
+  font-size: 9px;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.insert-button:hover {
+  background: #2563eb;
+}
+
+/* 拖拽手柄 */
+.drag-handle {
+  background: #e5e7eb;
+  border: 1px solid #d1d5db;
+  border-radius: 3px;
+  padding: 2px 4px;
+  font-size: 8px;
+  color: #6b7280;
+  cursor: grab;
+  user-select: none;
+  transition: all 0.2s ease;
+}
+
+.drag-handle:hover {
+  background: #d1d5db;
+  color: #374151;
+}
+
+.drag-handle:active {
+  cursor: grabbing;
+  background: #9ca3af;
+}
+
+/* 拖拽状态 */
+.reference-paragraph.dragging {
+  opacity: 0.5;
+  transform: scale(0.95);
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .reference-models {
+    grid-template-columns: 1fr;
+  }
+
+  .reference-paragraphs {
+    grid-template-columns: 1fr;
+  }
+
+  .paragraph-content {
+    -webkitLineClamp: 2;
+  }
+}
+
+/* 动画效果 */
+.reference-content {
+  transition: max-height 0.3s ease, opacity 0.3s ease;
+}
+
+.highlight-reference-bar.collapsed .reference-content {
+  max-height: 0;
+  opacity: 0;
+  overflow: hidden;
+  padding: 0 12px;
+}
+
+/* 画布模式（更紧凑） */
+.highlight-reference-bar.canvas-mode {
+  border-radius: 4px;
+  font-size: 10px;
+}
+
+.highlight-reference-bar.canvas-mode .reference-bar-header {
+  padding: 6px 8px;
+}
+
+.highlight-reference-bar.canvas-mode .reference-content {
+  padding: 8px;
+}
+
+.highlight-reference-bar.canvas-mode .model-label {
+  font-size: 9px;
+  padding: 2px 6px;
+}
+
+.highlight-reference-bar.canvas-mode .paragraph-content {
+  font-size: 9px;
+  -webkitLineClamp: 2;
+}
+
+.highlight-reference-bar.canvas-mode .insert-button {
+  font-size: 8px;
+  padding: 1px 4px;
+}

@@ -1,0 +1,311 @@
+.stacked-node {
+  position: relative;
+  overflow: visible;
+}
+
+.stacked-node.selected {
+  transform: scale(1.02);
+}
+
+.stacked-node.draft {
+  background: #f0f9ff;
+  border-color: #3b82f6;
+}
+
+.stacked-node.topic {
+  background: #fef3c7;
+  border-color: #f59e0b;
+}
+
+/* 堆叠指示器 */
+.stack-indicator {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  background: #ef4444;
+  color: white;
+  border-radius: 50%;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: bold;
+  z-index: 100;
+  box-shadow: 0 2px 8px rgba(239, 68, 68, 0.4);
+}
+
+/* 已采用标记 */
+.adopted-indicator {
+  position: absolute;
+  top: -8px;
+  left: -8px;
+  background: #f59e0b;
+  color: white;
+  border-radius: 50%;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  z-index: 100;
+  box-shadow: 0 2px 8px rgba(245, 158, 11, 0.4);
+}
+
+/* 主要内容区域 */
+.stacked-node-content {
+  padding: 12px 16px;
+}
+
+.stacked-node-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.stacked-node-title {
+  font-weight: 600;
+  font-size: 14px;
+  color: #1f2328;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.stacked-node-type {
+  font-size: 11px;
+  padding: 2px 6px;
+  background: #e5e7eb;
+  border-radius: 12px;
+  color: #6b7280;
+}
+
+/* 主要项目展示 */
+.stacked-node-main {
+  margin-bottom: 12px;
+}
+
+.adopted-item {
+  background: rgba(34, 197, 94, 0.1);
+  border: 1px solid #22c55e;
+  border-radius: 6px;
+  padding: 8px;
+}
+
+.item-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 4px;
+}
+
+.item-source {
+  font-size: 12px;
+  font-weight: 500;
+  color: #16a34a;
+}
+
+.item-version {
+  font-size: 11px;
+  color: #059669;
+  background: #dcfce7;
+  padding: 1px 6px;
+  border-radius: 10px;
+}
+
+.item-preview {
+  font-size: 12px;
+  color: #374151;
+  line-height: 1.4;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkitLineClamp: 2;
+  -webkitBoxOrient: vertical;
+}
+
+.no-adopted-item {
+  text-align: center;
+  color: #6b7280;
+  font-size: 12px;
+  padding: 8px;
+  background: #f9fafb;
+  border: 1px dashed #d1d5db;
+  border-radius: 6px;
+}
+
+/* 操作按钮 */
+.stacked-node-actions {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+.expand-button {
+  background: #f3f4f6;
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+  padding: 4px 12px;
+  font-size: 11px;
+  color: #4b5563;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.expand-button:hover {
+  background: #e5e7eb;
+  color: #374151;
+}
+
+/* 展开的堆叠详情面板 */
+.stack-details-panel {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  background: white;
+  border: 1px solid #d1d5db;
+  border-top: none;
+  border-radius: 0 0 8px 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  z-index: 1000;
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.stack-details-header {
+  padding: 8px 12px;
+  background: #f9fafb;
+  border-bottom: 1px solid #e5e7eb;
+  font-size: 11px;
+  font-weight: 500;
+  color: #4b5563;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.stack-details-list {
+  padding: 8px;
+  position: relative;
+  min-height: 60px;
+}
+
+/* 单个堆叠项目 */
+.stack-item {
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  padding: 8px;
+  margin-bottom: 4px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  width: calc(100% - 40px);
+}
+
+.stack-item:hover {
+  border-color: #3b82f6;
+  box-shadow: 0 2px 8px rgba(59, 130, 246, 0.2);
+  z-index: 10;
+}
+
+.stack-item.adopted {
+  background: #f0fdf4;
+  border-color: #22c55e;
+}
+
+.stack-item-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.stack-item-index {
+  width: 20px;
+  height: 20px;
+  background: #e5e7eb;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 600;
+  color: #6b7280;
+}
+
+.stack-item.adopted .stack-item-index {
+  background: #22c55e;
+  color: white;
+}
+
+.stack-item-model {
+  font-size: 11px;
+  font-weight: 500;
+  color: #374151;
+}
+
+.adopted-badge {
+  margin-left: auto;
+  color: #f59e0b;
+  font-size: 12px;
+}
+
+.stack-item-content {
+  font-size: 11px;
+  color: #6b7280;
+  line-height: 1.3;
+  margin-bottom: 4px;
+}
+
+.stack-item-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.adopt-button {
+  background: #3b82f6;
+  color: white;
+  border: none;
+  border-radius: 3px;
+  padding: 2px 8px;
+  font-size: 10px;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.adopt-button:hover {
+  background: #2563eb;
+}
+
+/* 堆叠效果 */
+.stacked-node::before {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  right: 2px;
+  bottom: 2px;
+  background: #d1d5db;
+  border-radius: 6px;
+  z-index: -1;
+  opacity: 0.3;
+}
+
+.stacked-node::after {
+  content: '';
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  right: 4px;
+  bottom: 4px;
+  background: #e5e7eb;
+  border-radius: 4px;
+  z-index: -2;
+  opacity: 0.2;
+}

@@ -6,6 +6,7 @@ import React, { useState, useEffect } from 'react';
 const { ipcRenderer } = window.require('electron');
 import './DraftEditor.css';
 import { api } from '../api';
+import { EvaluationDialog } from './EvaluationDialog';
 
 interface Draft {
   id: number;
@@ -14,6 +15,7 @@ interface Draft {
   content: string;
   status: string;
   current_version: number;
+  version: string; // 语义化版本
   created_at: string;
   updated_at: string;
 }
@@ -40,8 +42,9 @@ const DraftEditor: React.FC<DraftEditorProps> = ({
   const [wordCount, setWordCount] = useState(0);
   const [selectedTopicId, setSelectedTopicId] = useState<number | undefined>(topicId);
   const [topics, setTopics] = useState<any[]>([]);
-  const [currentVersion, setCurrentVersion] = useState(1);
+  const [currentVersion, setCurrentVersion] = useState('1.0');
   const [generatingTitle, setGeneratingTitle] = useState(false);
+  const [showEvaluation, setShowEvaluation] = useState(false);
 
   useEffect(() => {
     if (draftId) {
@@ -72,7 +75,7 @@ const DraftEditor: React.FC<DraftEditorProps> = ({
       if (draft) {
         setTitle(draft.title || '');
         setContent(draft.content || '');
-        setCurrentVersion(draft.current_version || 1);
+        setCurrentVersion(draft.version || '1.0');
       }
     } catch (error) {
       console.error('加载初稿失败:', error);
@@ -131,14 +134,17 @@ const DraftEditor: React.FC<DraftEditorProps> = ({
   };
 
   const handleFinalize = async () => {
-    if (!confirm('确定要定稿吗？定稿后将无法再编辑。')) return;
+    if (!confirm('确定要定稿吗？将创建成文，初稿仍可继续编辑。')) return;
 
     try {
       setSaving(true);
-      await ipcRenderer.invoke('draft:update', {
-        id: draftId,
-        status: 'final',
+
+      // 调用定稿API
+      await ipcRenderer.invoke('draft:finalize', {
+        draftId: draftId,
+        canvasPosition: { x: 0, y: 0 }, // 可以从画布组件传入更精确的位置
       });
+
       onSuccess?.();
       onClose();
     } catch (error) {
@@ -230,9 +236,19 @@ ${content.substring(0, 500)}...`;
               {wordCount} 字{draftId && ` · v${currentVersion}`}
             </span>
             {draftId && (
-              <button className="button-secondary" onClick={handleFinalize} disabled={saving}>
-                定稿
-              </button>
+              <>
+                <button
+                  className="button-secondary"
+                  onClick={() => setShowEvaluation(true)}
+                  disabled={saving}
+                  title="多模型AI评估"
+                >
+                  🔍 AI评估
+                </button>
+                <button className="button-secondary" onClick={handleFinalize} disabled={saving}>
+                  定稿
+                </button>
+              </>
             )}
             <button className="button-primary" onClick={handleSave} disabled={saving}>
               {saving ? '保存中...' : '保存'}
@@ -252,6 +268,20 @@ ${content.substring(0, 500)}...`;
           />
         </div>
       </div>
+
+      {/* 评估对话框 */}
+      {draftId && (
+        <EvaluationDialog
+          isOpen={showEvaluation}
+          draftId={draftId}
+          draftContent={content}
+          onClose={() => setShowEvaluation(false)}
+          onApplyOptimization={(suggestions) => {
+            // TODO: 实现优化应用逻辑
+            alert(`将应用 ${suggestions.length} 条优化建议:\n${suggestions.slice(0, 3).join('\n')}${suggestions.length > 3 ? '\n...' : ''}`);
+          }}
+        />
+      )}
     </div>
   );
 };

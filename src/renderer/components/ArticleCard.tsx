@@ -7,6 +7,7 @@ import { Handle, Position, NodeProps } from '@xyflow/react';
 
 export interface ArticleCardData {
   id: number;
+  title: string;
   content: string;
   version?: string; // 语义化版本
   published_at?: string;
@@ -40,7 +41,7 @@ export function ArticleCard({ data: nodeData, selected }: NodeProps) {
             flex: 1,
           }}
         >
-          {data.content.substring(0, 30)}...
+          {data.title || '未命名成文'}
         </div>
         {data.published_at && (
           <span

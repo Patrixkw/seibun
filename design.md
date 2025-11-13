@@ -1854,6 +1854,125 @@ project_name/
 10. **发布时间区分**：区分finalized_at和published_at
 11. **A/B测试标识**：drafts表增加ab_test_group和ab_test_id字段
 
+### v1.2 → v1.3 主要更新（2025-10-27）
+
+#### 1. 版本管理系统重构
+
+**1.1 语义化版本规则**
+- **初稿版本**：从v1.0开始，保存时小版本递增（v1.0 → v1.1）
+- **成文版本**：首次定稿从v1.0开始，再次定稿大版本递增（v1.0 → v2.0）
+- **版本关系**：初稿和成文各自维护版本号，初稿定稿时成文大版本+1
+
+**1.2 版本更新逻辑**
+- **初稿保存**：小版本+0.1，创建版本历史记录
+- **初稿定稿**：首次创建成文v1.0，再次定稿更新成文大版本
+- **成文保存**：小版本+0.1，同步更新初稿内容和版本
+- **成文定稿**：大版本+1.0，同步更新初稿版本
+
+**1.3 数据库优化**
+```sql
+-- 添加语义化版本字段
+ALTER TABLE drafts ADD COLUMN version TEXT DEFAULT '1.0';
+ALTER TABLE articles ADD COLUMN version TEXT DEFAULT '1.0';
+ALTER TABLE articles ADD COLUMN title TEXT DEFAULT '';
+
+-- 添加多模型并行生成相关字段
+ALTER TABLE drafts ADD COLUMN model_provider TEXT;
+ALTER TABLE drafts ADD COLUMN model_name TEXT;
+ALTER TABLE drafts ADD COLUMN is_adopted BOOLEAN DEFAULT FALSE;
+ALTER TABLE drafts ADD COLUMN generation_order INTEGER DEFAULT 0;
+ALTER TABLE drafts ADD COLUMN stack_group_id TEXT;
+```
+
+#### 2. 多模型并行生成系统
+
+**2.1 并行生成架构**
+- 支持5个主流模型同时生成：Claude、GPT-4、DeepSeek、Kimi、SiliconFlow
+- 每个模型独立生成，创建堆叠节点展示
+- 支持用户选择多个模型，预估生成时间和成本
+
+**2.2 堆叠节点展示**
+```
+[选题] ──→ [初稿 ×3]
+            ┌────────┐
+            │ Claude │
+            │ GPT-4  │  ← 堆叠指示器
+            │DeepSeek│
+            └────────┘
+            ⭐ 已采用：Claude
+```
+
+**2.3 版本采用机制**
+- 用户可横向浏览不同模型生成的版本
+- 支持标记精彩段落，跨版本融合优点
+- 采用的版本作为主初稿，其他版本保留作参考
+
+#### 3. 语段高亮与参考系统
+
+**3.1 高亮功能**
+- 选中文本 → 右键"标记为精彩段落"
+- 金色渐变高亮背景，左侧彩色边框
+- 支持管理和取消高亮
+
+**3.2 浮动参考条**
+- 编辑器顶部显示同链路初稿的所有高亮段落
+- 支持折叠/展开，响应式布局
+- 点击插入或拖拽到编辑器中
+
+**3.3 参考管理**
+```
+📌 参考段落 (3) [收起▲]
+┌──────────┬──────────┬──────────┐
+│ ⭐ Claude │ GPT-4     │DeepSeek  │
+├──────────┼──────────┼──────────┤
+│精彩内容1 │精彩内容2  │精彩内容3 │
+│[插入]    │[插入]     │[插入]    │
+└──────────┴──────────┴──────────┘
+```
+
+#### 4. 设置界面重构
+
+**4.1 Tab式布局**
+- 🔑 API密钥管理
+- 🧪 提示词模板管理
+- 🎨 界面设置
+
+**4.2 配置功能增强**
+- 主题切换：明亮/黑夜模式
+- 轨迹流动配置：支持多个模型ID
+- 模型选择：主生成模型和评估模型配置
+
+#### 5. 高亮语段数据管理
+
+**5.1 新增数据表**
+```sql
+-- 高亮语段表
+CREATE TABLE highlighted_paragraphs (
+  id INTEGER PRIMARY KEY,
+  draft_id INTEGER NOT NULL,
+  paragraph_index INTEGER,
+  content TEXT NOT NULL,
+  start_offset INTEGER,
+  end_offset INTEGER,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (draft_id) REFERENCES drafts(id) ON DELETE CASCADE
+);
+
+-- 成文引用表
+CREATE TABLE article_references (
+  id INTEGER PRIMARY KEY,
+  article_id INTEGER NOT NULL,
+  source_draft_id INTEGER NOT NULL,
+  source_paragraph_id INTEGER NOT NULL,
+  inserted_position INTEGER,
+  is_inserted BOOLEAN DEFAULT FALSE,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (article_id) REFERENCES articles(id) ON DELETE CASCADE,
+  FOREIGN KEY (source_draft_id) REFERENCES drafts(id) ON DELETE CASCADE,
+  FOREIGN KEY (source_paragraph_id) REFERENCES highlighted_paragraphs(id)
+);
+```
+
 ### v1.1 → v1.2 主要更新（2025-10-25）
 
 #### 1. 画布交互体验优化

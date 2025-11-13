@@ -9,13 +9,12 @@ import { VersionHistory } from './VersionHistory';
 
 interface Article {
   id: number;
-  topic_id: number;
+  draft_id: number;
   title: string;
   content: string;
-  status: string;
-  current_version: number;
-  created_at: string;
-  updated_at: string;
+  version: string;
+  finalized_at: string;
+  published_at?: string;
 }
 
 interface ArticleViewProps {
@@ -38,7 +37,7 @@ const ArticleView: React.FC<ArticleViewProps> = ({ articleId, onClose, onEdit, o
   const loadArticle = async () => {
     try {
       setLoading(true);
-      const data = await ipcRenderer.invoke('draft:getById', articleId);
+      const data = await ipcRenderer.invoke('article:getById', articleId);
       setArticle(data);
     } catch (error) {
       console.error('加载文章失败:', error);
@@ -93,7 +92,7 @@ const ArticleView: React.FC<ArticleViewProps> = ({ articleId, onClose, onEdit, o
       <div className="article-view-container" onMouseDown={(e) => e.stopPropagation()}>
         <div className="article-view-header">
           <div className="article-actions">
-            {article.status !== 'final' && onEdit && (
+            {onEdit && (
               <button className="action-button" onClick={onEdit} title="编辑">
                 ✏️ 编辑
               </button>
@@ -131,12 +130,10 @@ const ArticleView: React.FC<ArticleViewProps> = ({ articleId, onClose, onEdit, o
           <header className="article-header">
             <h1 className="article-title">{article.title}</h1>
             <div className="article-meta">
-              <span className="meta-item">
-                {article.status === 'final' ? '✓ 已定稿' : '📝 草稿'}
-              </span>
-              <span className="meta-item">v{article.current_version}</span>
+              <span className="meta-item">✓ 已定稿</span>
+              <span className="meta-item">v{article.version}</span>
               <span className="meta-item">{getWordCount(article.content)} 字</span>
-              <span className="meta-item">{formatDate(article.updated_at)}</span>
+              <span className="meta-item">{formatDate(article.finalized_at)}</span>
             </div>
           </header>
 
@@ -153,9 +150,9 @@ const ArticleView: React.FC<ArticleViewProps> = ({ articleId, onClose, onEdit, o
 
           <footer className="article-footer">
             <div className="footer-info">
-              <p>创建于: {formatDate(article.created_at)}</p>
-              {article.updated_at !== article.created_at && (
-                <p>最后更新: {formatDate(article.updated_at)}</p>
+              <p>定稿于: {formatDate(article.finalized_at)}</p>
+              {article.published_at && (
+                <p>发布于: {formatDate(article.published_at)}</p>
               )}
             </div>
           </footer>
@@ -164,8 +161,8 @@ const ArticleView: React.FC<ArticleViewProps> = ({ articleId, onClose, onEdit, o
         {/* 版本历史 */}
         {showVersionHistory && (
           <VersionHistory
-            draftId={articleId}
-            currentVersion={article.current_version}
+            draftId={article.draft_id}
+            currentVersion={article.version}
             onClose={() => setShowVersionHistory(false)}
             onRestore={(versionNumber) => {
               loadArticle();

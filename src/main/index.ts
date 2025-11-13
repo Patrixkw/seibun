@@ -657,6 +657,15 @@ function setupIPC() {
     }
   });
 
+  ipcMain.handle('prompts:abTest', async (event, params) => {
+    try {
+      const { performABTest } = require('../modules/prompts/abtest');
+      return await performABTest(params);
+    } catch (error: any) {
+      throw new Error(error.message);
+    }
+  });
+
   // 效果分析
   ipcMain.handle('analysis:getAllPerformance', () => {
     try {
@@ -669,6 +678,47 @@ function setupIPC() {
   ipcMain.handle('analysis:generateReport', async () => {
     try {
       return await generateAnalysisReport();
+    } catch (error: any) {
+      throw new Error(error.message);
+    }
+  });
+
+  // 多模型评估
+  ipcMain.handle('evaluation:multiModel', async (event, params) => {
+    try {
+      const { multiModelEvaluate } = require('../modules/evaluation');
+      return await multiModelEvaluate(params.draftId, params.models);
+    } catch (error: any) {
+      throw new Error(error.message);
+    }
+  });
+
+  ipcMain.handle('evaluation:single', async (event, params) => {
+    try {
+      const { evaluateDraftWithModel } = require('../modules/evaluation');
+      return await evaluateDraftWithModel(
+        params.draftId,
+        params.modelProvider,
+        params.modelName
+      );
+    } catch (error: any) {
+      throw new Error(error.message);
+    }
+  });
+
+  ipcMain.handle('evaluation:getHistory', (event, draftId) => {
+    try {
+      const { getEvaluationHistory } = require('../modules/evaluation');
+      return getEvaluationHistory(draftId);
+    } catch (error: any) {
+      throw new Error(error.message);
+    }
+  });
+
+  ipcMain.handle('evaluation:getLatest', (event, draftId) => {
+    try {
+      const { getLatestEvaluation } = require('../modules/evaluation');
+      return getLatestEvaluation(draftId);
     } catch (error: any) {
       throw new Error(error.message);
     }

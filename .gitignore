@@ -21,3 +21,10 @@ Thumbs.db
 *.db
 *.db-shm
 *.db-wal
+
+# Configuration (contains encrypted API keys)
+config.json
+*.config.json
+
+# User data
+userData/

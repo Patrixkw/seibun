@@ -9,6 +9,7 @@ import { getDraftById, updateDraft } from '../drafts';
 export interface Article {
   id: number;
   draft_id: number;
+  title: string;
   content: string;
   version: string; // 语义化版本，与初稿同步
   finalized_at: string;
@@ -87,7 +88,12 @@ export function createArticle(params: CreateArticleParams): Article {
  */
 export function getArticleById(id: number): Article | undefined {
   const db = getDatabase();
-  const stmt = db.prepare('SELECT * FROM articles WHERE id = ?');
+  const stmt = db.prepare(`
+    SELECT a.*, d.title as title
+    FROM articles a
+    INNER JOIN drafts d ON a.draft_id = d.id
+    WHERE a.id = ?
+  `);
   return stmt.get(id) as Article | undefined;
 }
 
@@ -121,6 +127,15 @@ export function updateArticle(params: UpdateArticleParams): boolean {
   if (params.content !== undefined) {
     fields.push('content = ?');
     values.push(params.content);
+
+    // 更新成文标题
+    if (!article.title) {
+      const draft = getDraftById(article.draft_id);
+      if (draft?.title) {
+        fields.push('title = ?');
+        values.push(draft.title);
+      }
+    }
   }
   if (params.published_at !== undefined) {
     fields.push('published_at = ?');
@@ -143,8 +158,17 @@ export function updateArticle(params: UpdateArticleParams): boolean {
     fields.push('version = ?');
     values.push(newVersion);
 
-    // 同步更新初稿版本
+    // 同步更新初稿内容和版本
     if (params.syncWithDraft !== false) {
+      if (params.content !== undefined) {
+        // 同步内容到初稿
+        updateDraft({
+          id: article.draft_id,
+          content: params.content,
+        });
+      }
+
+      // 更新初稿版本
       updateDraft({
         id: article.draft_id,
         incrementVersion: params.incrementVersion,

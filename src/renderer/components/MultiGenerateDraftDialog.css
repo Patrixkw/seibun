@@ -1,0 +1,275 @@
+/* 多模型生成对话框样式 */
+.multi-generate-dialog {
+  width: 700px;
+  max-width: 90vw;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.multi-generate-dialog .dialog-header h2 {
+  margin: 0;
+  font-size: 20px;
+  color: #1a1a1a;
+}
+
+.multi-generate-dialog .topic-info {
+  margin-bottom: 24px;
+  padding: 16px;
+  background-color: #f8f9fa;
+  border-radius: 8px;
+  border-left: 4px solid #0969da;
+}
+
+.multi-generate-dialog .topic-info label {
+  display: block;
+  font-size: 12px;
+  color: #656d76;
+  margin-bottom: 4px;
+  font-weight: 600;
+}
+
+.multi-generate-dialog .topic-title-display {
+  font-size: 16px;
+  font-weight: 600;
+  color: #1a1a1a;
+  line-height: 1.4;
+}
+
+.multi-generate-dialog .form-group {
+  margin-bottom: 20px;
+}
+
+.multi-generate-dialog .form-group label {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  color: #1a1a1a;
+  margin-bottom: 8px;
+}
+
+/* 模型选择网格 */
+.models-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.model-option {
+  display: flex;
+  align-items: flex-start;
+  padding: 12px;
+  border: 2px solid #d1d9e0;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  background: white;
+}
+
+.model-option:hover {
+  border-color: #0969da;
+  background-color: #f7f9fc;
+}
+
+.model-option.selected {
+  border-color: #0969da;
+  background-color: #e3f2fd;
+  box-shadow: 0 0 0 3px rgba(9, 105, 218, 0.1);
+}
+
+.model-option input[type="checkbox"] {
+  margin: 0;
+  margin-top: 2px;
+  margin-right: 12px;
+}
+
+.model-option .model-info {
+  flex: 1;
+}
+
+.model-option .model-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: #1a1a1a;
+  margin-bottom: 4px;
+}
+
+.model-option .model-metrics {
+  display: flex;
+  gap: 12px;
+  font-size: 12px;
+}
+
+.model-option .model-metrics span {
+  opacity: 0.7;
+  font-family: monospace;
+}
+
+/* 单选按钮组 */
+.radio-group {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+
+.radio-option {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.radio-option input[type="radio"] {
+  margin-right: 6px;
+}
+
+.radio-option span {
+  color: #1a1a1a;
+}
+
+/* 输入框和文本域 */
+.multi-generate-dialog input[type="text"],
+.multi-generate-dialog textarea,
+.multi-generate-dialog select {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #d1d9e0;
+  border-radius: 6px;
+  font-size: 14px;
+  font-family: inherit;
+  transition: border-color 0.2s ease;
+}
+
+.multi-generate-dialog input[type="text"]:focus,
+.multi-generate-dialog textarea:focus,
+.multi-generate-dialog select:focus {
+  outline: none;
+  border-color: #0969da;
+  box-shadow: 0 0 0 2px rgba(9, 105, 218, 0.2);
+}
+
+.multi-generate-dialog textarea {
+  resize: vertical;
+  min-height: 100px;
+}
+
+/* 估算信息 */
+.estimate-info {
+  background: #f6f8fa;
+  border: 1px solid #d1d9e0;
+  border-radius: 8px;
+  padding: 16px;
+  margin-top: 20px;
+}
+
+.estimate-info h4 {
+  margin: 0 0 12px 0;
+  font-size: 14px;
+  color: #1a1a1a;
+}
+
+.estimate-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.estimate-stats .stat {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 12px;
+  background: white;
+  border-radius: 6px;
+  border: 1px solid #e1e4e8;
+}
+
+.estimate-stats .label {
+  font-size: 12px;
+  color: #656d76;
+  font-weight: 500;
+}
+
+.estimate-stats .value {
+  font-size: 14px;
+  color: #1a1a1a;
+  font-weight: 600;
+}
+
+.recommendation {
+  font-size: 12px;
+  color: #0969da;
+  padding: 8px 12px;
+  background: #e3f2fd;
+  border-radius: 6px;
+  border-left: 3px solid #0969da;
+}
+
+/* 按钮样式 */
+.dialog-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid #e1e4e8;
+}
+
+.button-secondary,
+.button-primary {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.button-secondary {
+  background: #f6f8fa;
+  color: #1a1a1a;
+  border: 1px solid #d1d9e0;
+}
+
+.button-secondary:hover:not(:disabled) {
+  background: #f3f4f6;
+  border-color: #9ca3af;
+}
+
+.button-primary {
+  background: #0969da;
+  color: white;
+}
+
+.button-primary:hover:not(:disabled) {
+  background: #065fbb;
+}
+
+.button-secondary:disabled,
+.button-primary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .multi-generate-dialog {
+    width: 95vw;
+  }
+
+  .models-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .estimate-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .radio-group {
+    flex-direction: column;
+    gap: 8px;
+  }
+}
